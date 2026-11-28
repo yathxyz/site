@@ -1,0 +1,41 @@
+root * public
+
+@explicit path_regexp suffix `\.(md|txt|html)$`
+@markdown header_regexp Accept `(?i)(^|,)\s*text/markdown\s*(;[^,]*)?(,|$)`
+@terminal header_regexp User-Agent `^(curl|Wget|HTTPie)/`
+# User-triggered fetchers: OpenAI, Anthropic, and Perplexity respectively.
+@agent header_regexp User-Agent `(^|[ (;])(ChatGPT-User|Claude-User|Perplexity-User)(/|[ );]|$)`
+@asset path /style.css /enhance.js
+@page path_regexp `^/[a-z0-9-]*$`
+
+map {vars.site_format} {site_type} {
+	md text/markdown
+	txt text/plain
+	default text/html
+}
+
+route {
+	# Later matches override earlier ones, from lowest to highest priority.
+	vars site_format html
+	vars @agent site_format md
+	vars @terminal site_format txt
+	vars @markdown site_format md
+	vars @explicit site_format {re.suffix.1}
+
+	file_server @asset
+	header Vary "Accept, User-Agent"
+	header Content-Type "{site_type}; charset=utf-8"
+	vars site_stem {path}
+	vars / site_stem /index
+	rewrite @page {vars.site_stem}.{vars.site_format}
+	file_server {
+		hide _errors
+	}
+}
+
+handle_errors 404 {
+	header Vary "Accept, User-Agent"
+	header Content-Type "{site_type}; charset=utf-8"
+	rewrite /_errors/404.{vars.site_format}
+	file_server
+}
