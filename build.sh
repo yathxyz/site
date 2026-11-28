@@ -12,7 +12,7 @@ if [[ -f assets/enhance.js ]]; then
 fi
 
 pages=(content/*.md)
-printf '# yath\n\n> Personal site of yath (Yanni Eleuther).\n\n## Pages\n\n' > public/llms.txt
+printf '# yath\n\n> Personal site of yath.\n\n## Pages\n\n' > public/llms.txt
 for source in "${pages[@]}" content/_errors/404.md; do
     page=${source#content/}
     page=${page%.md}

@@ -1,8 +1,10 @@
 ---
 title: Works
-summary: "TODO: Three selected works by yath."
+summary: "Open-source projects by yath."
 ---
 
-- [Game](/game) — TODO: Describe the game.
-- TODO: Add a second work and its description.
-- TODO: Add a third work and its description.
+- [Edwin](https://github.com/yathxyz/edwin): a text editor in the Emacs tradition, extended in Scheme.
+- [Workbench](https://github.com/yathxyz/workbench): a canvas for terminals, files and coding agents.
+- [yathpkgs](https://github.com/yathxyz/yathpkgs): Nix packages for the above.
+
+[Home](/)

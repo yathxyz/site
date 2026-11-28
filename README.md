@@ -1,6 +1,6 @@
 # yath
 
-Small static personal site for yath (Yanni Eleuther).
+Small static personal site for yath.
 
 ## Add a page
 
@@ -29,5 +29,4 @@ order:
 5. Otherwise: serve HTML.
 
 This is a media-type match, not `Accept` quality ranking. Pages and 404s
-send `Vary: Accept, User-Agent` and a UTF-8 content type. CSS and the optional
-deferred `enhance.js` are served directly.
+send `Vary: Accept, User-Agent` and a UTF-8 content type. CSS is served directly.

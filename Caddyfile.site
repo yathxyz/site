@@ -5,7 +5,7 @@ root * public
 @terminal header_regexp User-Agent `^(curl|Wget|HTTPie)/`
 # User-triggered fetchers: OpenAI, Anthropic, and Perplexity respectively.
 @agent header_regexp User-Agent `(^|[ (;])(ChatGPT-User|Claude-User|Perplexity-User)(/|[ );]|$)`
-@asset path /style.css /enhance.js
+@asset path /style.css
 @page path_regexp `^/[a-z0-9-]*$`
 
 map {vars.site_format} {site_type} {
