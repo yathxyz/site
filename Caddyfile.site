@@ -6,6 +6,8 @@ root * public
 # User-triggered fetchers: OpenAI, Anthropic, and Perplexity respectively.
 @agent header_regexp User-Agent `(^|[ (;])(ChatGPT-User|Claude-User|Perplexity-User)(/|[ );]|$)`
 @asset path /style.css
+# Browser games: each is a directory of static files, served as is.
+@game path /games/*
 @page path_regexp `^/[a-z0-9-]*$`
 
 map {vars.site_format} {site_type} {
@@ -23,6 +25,10 @@ route {
 	vars @explicit site_format {re.suffix.1}
 
 	file_server @asset
+	# Games skip format negotiation; revalidate so a new build reaches players.
+	redir /games/ /games 308
+	header @game Cache-Control "no-cache"
+	file_server @game
 	header Vary "Accept, User-Agent"
 	header Content-Type "{site_type}; charset=utf-8"
 	vars site_stem {path}
