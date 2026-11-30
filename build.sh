@@ -5,6 +5,9 @@ cd -- "$(dirname -- "$0")"
 rm -rf -- public
 mkdir -p public/_errors
 cp assets/style.css public/
+if [[ -d games ]]; then
+    cp -R games public/
+fi
 html_args=()
 if [[ -f assets/enhance.js ]]; then
     cp assets/enhance.js public/

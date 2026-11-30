@@ -75,4 +75,31 @@ for page in "${pages[@]}"; do
     grep -Eq "^- \[[^]]+\]\(/${page%.md}\.md\): .+" body || fail "llms.txt: missing entry for $page"
 done
 [[ $(grep -c '^- \[' body) == "${#pages[@]}" ]] || fail 'llms.txt: expected one entry per page'
-printf 'HTTP negotiation, 404s, and llms.txt passed\n'
+
+# Games are served as files, whoever asks.
+game() {
+    local path=$1 file=$2 status
+    shift 2
+    status=$(curl -sS --max-time 5 -D headers -o body -w '%{http_code}' "$@" "$base$path")
+    [[ $status == 200 ]] || fail "$path: expected 200, got $status"
+    tr -d '\r' < headers > headers.lf
+    grep -Fxiq 'Content-Type: text/html; charset=utf-8' headers.lf || fail "$path: wrong Content-Type"
+    grep -Fxiq 'Cache-Control: no-cache' headers.lf || fail "$path: wrong Cache-Control"
+    cmp -s body "$public/$file" || fail "$path: expected body $file"
+}
+moved() {
+    local path=$1 to=$2 status
+    status=$(curl -sS --max-time 3 -D headers -o /dev/null -w '%{http_code}' "$base$path")
+    [[ $status == 308 ]] || fail "$path: expected 308, got $status"
+    tr -d '\r' < headers > headers.lf
+    grep -Fxiq "Location: $to" headers.lf || fail "$path: expected redirect to $to"
+}
+game /games/podyezd/ games/podyezd/index.html -A 'Mozilla/5.0'
+game /games/podyezd/ games/podyezd/index.html -A 'curl/8'
+game /games/podyezd/ games/podyezd/index.html -A 'Mozilla/5.0 (compatible; Claude-User/1.0)' -H 'Accept: text/markdown'
+moved /games/podyezd /games/podyezd/
+moved /games/ /games
+request /games 200 games.html -A 'Mozilla/5.0'
+request /games 200 games.txt -A 'curl/8'
+request /games/missing/ 404 _errors/404.html -A 'Mozilla/5.0'
+printf 'HTTP negotiation, 404s, llms.txt and games passed\n'
